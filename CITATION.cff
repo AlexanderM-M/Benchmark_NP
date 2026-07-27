@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: Benchmark_NP analysis
+message: "If you use this analysis, please cite this repository."
+type: software
+authors:
+  - given-names: Alexander
+    family-names: Miller-Michlits
+date-released: "2026-05-20"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/AlexanderM-M/Benchmark_NP"
+url: "https://github.com/AlexanderM-M/Benchmark_NP"

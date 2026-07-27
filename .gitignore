@@ -1,0 +1,17 @@
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+venv/
+env/
+benchmark_env/
+.jupyter/
+.pytest_cache/
+*.xlsx
+!*.example.xlsx
+input_excel.xlsx
+histology_concordance_summary_tissue_only.xlsx
+histology_discordant_cases_tissue_only.xlsx
+/results/
+/figures/
