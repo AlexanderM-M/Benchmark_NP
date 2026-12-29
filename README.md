@@ -1,83 +1,40 @@
-# Benchmark_NP
+# Nanopore methylation classification of CNS tissue and lumbar CSF
 
-Reproducible analysis code for the nanopore basecaller benchmark.
+Analysis code for the matched 90-minute comparison of nanoDx, Sturgeon and MethyLYZR across FAST, HAC and SUP. Tissue family agreement uses independent integrated diagnoses. CSF results describe prediction composition.
 
-## Reproduce the analysis
+## Reproduce the figures
 
-```bash
-git clone https://github.com/AlexanderM-M/Benchmark_NP.git
-cd Benchmark_NP
-conda env create -f environment.yml
-conda activate benchmark_env
-python run_analysis.py
-```
-
-Before the final command, place `input_excel.xlsx` beside `run_analysis.py`.
-The script validates the workbook, writes tables to `results/`, and writes
-publication figures to `figures/`.
-
-## Input data
-
-The workbook must contain three sheets:
-
-- `raw_fast`
-- `raw_hac`
-- `raw_sup`
-
-Each sheet uses two header rows. Required columns, units, missing-value
-conventions, and validation rules are listed in
-[`DATA_DICTIONARY.md`](DATA_DICTIONARY.md).
-
-The study workbook is not included because it may contain restricted
-patient-level information. Add the data-access location and conditions here
-when they are finalized. The pipeline records a SHA-256 checksum in
-`results/analysis_manifest.json`, allowing collaborators to confirm that they
-used the same workbook without publishing it.
-
-## Outputs
-
-`results/` contains:
-
-- Classification, transition, concordance, QC, operating-range, and workflow
-  summary tables
-- Tissue-only histology concordance workbooks
-- The fitted operating-model summary
-- An analysis manifest containing software versions and the input checksum
-
-`figures/` contains:
-
-- Figures 1–5 in PNG, PDF, and SVG formats
-- The categorical sample heatmap in PNG, PDF, and SVG formats
-- Figure-specific statistical tables and the heatmap source table
-
-Both directories are generated and ignored by Git because some outputs can
-contain sample identifiers. Review generated files before sharing them.
-
-## Notebook
-
-[`Benchmark_analysis_clean.ipynb`](Benchmark_analysis_clean.ipynb) is the
-annotated analysis notebook used by `run_analysis.py`. Its committed outputs
-and execution counts are intentionally cleared. Users do not need to open or
-execute it manually.
-
-## Verification
-
-Run the repository checks with:
+Use Python 3.12 or 3.13 and the aggregate supplementary workbook from the article. The commands below expect a new output directory.
 
 ```bash
-python -m unittest discover -s tests -v
+python -m pip install -r requirements.txt
+python figures.py Supplementary_tables.xlsx figures
 ```
 
-These checks verify Python syntax, notebook privacy, expected repository files,
-and workbook naming conventions. GitHub Actions runs the same checks on every
-push.
+This writes figures 1–6 and S1 in EPS and PNG. The script uses Arial when installed and falls back to DejaVu Sans.
 
-## Citation
+## Recompute the tables
 
-Citation metadata are provided in [`CITATION.cff`](CITATION.cff). If you use
-this analysis, cite the accompanying article and the archived software release
-once its DOI is available.
+Access to individual sequencing data and coded specimen results is restricted and available only upon request to the corresponding author, subject to institutional approval, participant consent and applicable data protection requirements. The repository contains code only.
 
-## License
+With the approved coded analysis inputs in a separate directory, run
 
-This project is freely available under the [MIT License](LICENSE).
+```bash
+python analysis.py /path/to/inputs tables.xlsx
+python figures.py tables.xlsx figures_recomputed
+```
+
+The analysis starts from classifier exports and technical summaries after selection of reads starting in the first 5,400 seconds. It computes the numerical contents of Tables S1–S24. Basecalling and classifier inference are upstream steps.
+
+| Input CSV | Contents |
+| --- | --- |
+| predictions.csv | Top class ID, exact label, unrounded score, processing and feature metrics by specimen, mode and classifier |
+| acquisition.csv | Read counts, retention, boundary crossings and model provenance per specimen and mode |
+| reference.csv | One reference family per specimen, blank for unresolved tissue and all CSF |
+| mapping.csv | Exact classifier, diagnostic level, identifier and label to family mapping |
+| measurements.csv | Paired overlap and methylation agreement statistics per specimen and workflow |
+| filters.csv | Retained measurements and MethyLYZR outputs at six filter settings, read length and recorded CSF fraction |
+
+All specimen files use the same coded `sample_id`. Missing historical tumor fractions remain missing. The analysis validates the complete study grid and rejects unmapped class labels.
+
+Run the synthetic checks with `python -m unittest discover -s tests -v`.
